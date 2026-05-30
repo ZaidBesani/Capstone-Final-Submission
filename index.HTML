@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Traffic Dashboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #111827);
+            color: white;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 38px;
+            color: #38bdf8;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 18px;
+        }
+
+        .top-bar {
+            max-width: 1400px;
+            margin: 0 auto 20px auto;
+            display: flex;
+            justify-content: center;
+        }
+
+        .status-box {
+            background: #1e293b;
+            border-radius: 14px;
+            padding: 14px 18px;
+            min-width: 220px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        }
+
+        .status-value {
+            font-weight: bold;
+            color: #ef4444;
+        }
+
+        .layout {
+            max-width: 1400px;
+            margin: auto;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .video-panel,
+        .stats-panel {
+            background: rgba(30, 41, 59, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.28);
+        }
+
+        .panel-title {
+            font-size: 22px;
+            margin-bottom: 16px;
+            color: #e2e8f0;
+        }
+
+        .video-box {
+            width: 100%;
+            background: #0b1220;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.08);
+            min-height: 360px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .video-box img {
+            width: 100%;
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .card {
+            background: #0f172a;
+            border-radius: 16px;
+            padding: 18px;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .card-title {
+            font-size: 16px;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+        }
+
+        .card-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #22c55e;
+        }
+
+        .total-card .card-value {
+            color: #f59e0b;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 24px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        @media (max-width: 980px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>🚦 AI Traffic Monitoring Dashboard</h1>
+        <p>Accurate vehicle counting using detection, tracking, and line crossing</p>
+    </div>
+
+    <div class="top-bar">
+        <div class="status-box">
+            Camera Status:
+            <span class="status-value" id="camera_status">offline</span>
+        </div>
+    </div>
+
+    <div class="layout">
+        <div class="video-panel">
+            <div class="panel-title">Live Camera Feed</div>
+            <div class="video-box">
+                <img id="videoFeed" src="/video_feed" alt="Live camera feed">
+            </div>
+        </div>
+
+        <div class="stats-panel">
+            <div class="panel-title">Vehicle Statistics</div>
+
+            <div class="stats-grid">
+                <div class="card">
+                    <div class="card-title">🚗 Cars</div>
+                    <div class="card-value" id="car">0</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">🏍️ Motorcycles</div>
+                    <div class="card-value" id="motorcycle">0</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">🚌 Buses</div>
+                    <div class="card-value" id="bus">0</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">🚚 Trucks</div>
+                    <div class="card-value" id="truck">0</div>
+                </div>
+
+                <div class="card total-card">
+                    <div class="card-title">📊 Total Vehicles</div>
+                    <div class="card-value" id="total">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        Localhost Dashboard • Auto-refresh every 1 second
+    </div>
+
+    <script>
+        async function loadCounts() {
+            try {
+                const response = await fetch("/api/counts");
+                const data = await response.json();
+
+                document.getElementById("car").textContent = data.car;
+                document.getElementById("motorcycle").textContent = data.motorcycle;
+                document.getElementById("bus").textContent = data.bus;
+                document.getElementById("truck").textContent = data.truck;
+                document.getElementById("total").textContent = data.total;
+
+                const statusElement = document.getElementById("camera_status");
+                statusElement.textContent = data.camera_status;
+                statusElement.style.color = data.camera_status === "online" ? "#22c55e" : "#ef4444";
+            } catch (error) {
+                console.error("Failed to fetch counts:", error);
+            }
+        }
+
+        loadCounts();
+        setInterval(loadCounts, 1000);
+    </script>
+
+</body>
+</html>
